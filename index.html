@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卡皮工具箱 🍊</title>
+    <style>
+        /* ==================== 全域變數與基礎設定 ==================== */
+        :root {
+            --bg-color: #F4FAFF;        /* 極淡藍底色 */
+            --dot-color: #D6EAF8;       /* 點點顏色 */
+            --primary-blue: #A9CCE3;    /* 主題淡藍色 */
+            --secondary-blue: #D4E6F1;  /* 次要粉藍色 */
+            --hover-pink: #FADBD8;      /* 粉紅色 hover 效果 */
+            --text-main: #5C4D4D;       /* 卡皮巴拉咖啡色（柔和文字） */
+            --card-bg: #FFFFFF;         /* 卡片白 */
+            --shadow: 0 10px 25px rgba(169, 204, 227, 0.3); /* 柔和陰影 */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', 'Quicksand', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+            color: var(--text-main);
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg-color);
+            /* 可愛風點點背景 */
+            background-image: radial-gradient(var(--dot-color) 15%, transparent 15%);
+            background-size: 24px 24px;
+            overflow: hidden;
+        }
+
+        /* ==================== 側邊欄 (Sidebar) ==================== */
+        .sidebar {
+            width: 260px;
+            background-color: var(--card-bg);
+            border-right: 3px solid var(--secondary-blue);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.03);
+            z-index: 10;
+        }
+
+        .sidebar-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-blue);
+            text-align: center;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .menu-btn {
+            background-color: transparent;
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-btn:hover {
+            background-color: var(--hover-pink);
+            transform: translateY(-2px);
+        }
+
+        .menu-btn.active {
+            background-color: var(--secondary-blue);
+            border-color: var(--primary-blue);
+            color: var(--text-main);
+        }
+
+        /* ==================== 主內容區 (Main Content) ==================== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .view {
+            display: none; /* 預設隱藏所有視圖 */
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .view.active {
+            display: block; /* 顯示啟用的視圖 */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 共用卡片樣式 */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            padding: 40px;
+            text-align: center;
+            border: 2px solid var(--secondary-blue);
+        }
+
+        /* ==================== 首頁視圖 ==================== */
+        .home-container h1 {
+            color: var(--primary-blue);
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .home-container p {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #887E7E;
+        }
+
+        .capy-illustration {
+            font-size: 60px;
+            margin: 20px 0;
+            display: inline-block;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* ==================== 計算機視圖 ==================== */
+        .calculator {
+            width: 320px;
+            padding: 30px;
+        }
+
+        .calc-display {
+            background-color: var(--secondary-blue);
+            border-radius: 20px;
+            padding: 20px;
+            font-size: 36px;
+            text-align: right;
+            margin-bottom: 20px;
+            border: none;
+            width: 100%;
+            font-weight: bold;
+            color: var(--text-main);
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .calc-keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .calc-btn {
+            background-color: #F8F9F9;
+            border: 2px solid var(--secondary-blue);
+            border-radius: 18px;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text-main);
+            cursor: pointer;
+            padding: 15px 0;
+            transition: all 0.2s ease;
+        }
+
+        .calc-btn:hover {
+            background-color: var(--hover-pink);
+            border-color: var(--hover-pink);
+        }
+
+        .calc-btn:active {
+            transform: scale(0.92); /* 按下縮放效果 */
+        }
+
+        .calc-btn.operator {
+            background-color: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+        
+        .calc-btn.operator:hover {
+            background-color: var(--hover-pink);
+            color: var(--text-main);
+            border-color: var(--hover-pink);
+        }
+
+        .calc-btn.clear {
+            background-color: #FAD7A1;
+            border-color: #FAD7A1;
+        }
+
+        .calc-btn.equals {
+            background-color: var(--primary-blue);
+            color: white;
+            grid-column: span 2; /* 等號佔兩格 */
+        }
+
+        /* ==================== 單位換算視圖 ==================== */
+        .converter-container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .converter-container h2 {
+            color: var(--primary-blue);
+            font-size: 26px;
+            margin-bottom: 25px;
+        }
+
+        .converter-box {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .convert-type-select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 15px;
+            border: 2px solid var(--secondary-blue);
+            background-color: var(--bg-color);
+            font-size: 18px;
+            font-weight: bold;
+            outline: none;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .convert-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background-color: var(--bg-color);
+            padding: 15px;
+            border-radius: 20px;
+            border: 2px solid var(--secondary-blue);
+        }
+
+        .convert-row input {
+            width: 50%;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            background-color: white;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+            outline: none;
+            color: var(--text-main);
+        }
+
+        .convert-row select {
+            width: 45%;
+            padding: 10px;
+            border: none;
+            background-color: transparent;
+            font-size: 16px;
+            font-weight: bold;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .convert-arrow {
+            font-size: 28px;
+            color: var(--primary-blue);
+            transform: rotate(90deg);
+            margin: 5px 0;
+        }
+
+        /* ==================== RWD 響應式設計 ==================== */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 3px solid var(--secondary-blue);
+                padding: 10px;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                border-radius: 0 0 25px 25px;
+                overflow-x: auto; /* 手機版選單過多時可滑動 */
+            }
+
+            .sidebar-title {
+                margin-bottom: 0;
+                font-size: 18px;
+                white-space: nowrap;
+            }
+
+            .menu-container {
+                display: flex;
+                gap: 10px;
+            }
+
+            .menu-btn {
+                margin-bottom: 0;
+                padding: 8px 12px;
+                font-size: 15px;
+                white-space: nowrap;
+            }
+
+            .calculator {
+                width: 100%;
+                max-width: 350px;
+            }
+
+            .convert-arrow {
+                transform: rotate(90deg);
+            }
+        }
+        
+        /* 電腦版箭頭轉正 */
+        @media (min-width: 769px) {
+            .converter-box {
+                flex-direction: row;
+                align-items: center;
+            }
+            .convert-row {
+                flex-direction: column;
+                flex: 1;
+            }
+            .convert-row input {
+                width: 100%;
+            }
+            .convert-row select {
+                width: 100%;
+                text-align: center;
+            }
+            .convert-arrow {
+                transform: rotate(0deg);
+                margin: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="sidebar-title">
+            🍊 卡皮工具箱
+        </div>
+        <div class="menu-container">
+            <button class="menu-btn active" data-target="view-home">🏠 首頁</button>
+            <button class="menu-btn" data-target="view-calc">🧮 計算機</button>
+            <button class="menu-btn" data-target="view-converter">📏 單位換算</button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        
+        <div id="view-home" class="view card home-container active">
+            <div class="capy-illustration">🦫 🛁 🍊</div>
+            <h1>歡迎來到卡皮工具箱</h1>
+            <p>這是一個充滿療癒氛圍的小天地。<br>請點擊側邊的選單，<br>選擇你想要使用的可愛工具吧！</p>
+        </div>
+
+        <div id="view-calc" class="view card calculator">
+            <div class="calc-display" id="calc-display">0</div>
+            <div class="calc-keys">
+                <button class="calc-btn clear" onclick="clearDisplay()">C</button>
+                <button class="calc-btn operator" onclick="setOperator('/')">÷</button>
+                <button class="calc-btn operator" onclick="setOperator('*')">×</button>
+                <button class="calc-btn operator" onclick="setOperator('-')">−</button>
+                
+                <button class="calc-btn" onclick="appendNumber('7')">7</button>
+                <button class="calc-btn" onclick="appendNumber('8')">8</button>
+                <button class="calc-btn" onclick="appendNumber('9')">9</button>
+                <button class="calc-btn operator" onclick="setOperator('+')" style="grid-row: span 2;">+</button>
+                
+                <button class="calc-btn" onclick="appendNumber('4')">4</button>
+                <button class="calc-btn" onclick="appendNumber('5')">5</button>
+                <button class="calc-btn" onclick="appendNumber('6')">6</button>
+                
+                <button class="calc-btn" onclick="appendNumber('1')">1</button>
+                <button class="calc-btn" onclick="appendNumber('2')">2</button>
+                <button class="calc-btn" onclick="appendNumber('3')">3</button>
+                <button class="calc-btn equals" onclick="calculate()" style="grid-row: span 2;">=</button>
+
+                <button class="calc-btn" onclick="appendNumber('0')" style="grid-column: span 2;">0</button>
+                <button class="calc-btn" onclick="appendNumber('.')">.</button>
+            </div>
+        </div>
+
+        <div id="view-converter" class="view card converter-container">
+            <h2>📏 單位換算</h2>
+            
+            <select id="convert-type" class="convert-type-select" onchange="initConverterOptions()">
+                <option value="length">📏 長度換算</option>
+                <option value="weight">⚖️ 重量換算</option>
+            </select>
+
+            <div style="height: 20px;"></div> <div class="converter-box">
+                <div class="convert-row">
+                    <input type="number" id="input-val" value="1" oninput="doConvert()">
+                    <select id="input-unit" onchange="doConvert()"></select>
+                </div>
+                
+                <div class="convert-arrow">➜</div>
+
+                <div class="convert-row">
+                    <input type="number" id="output-val" readonly>
+                    <select id="output-unit" onchange="doConvert()"></select>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /* ==================== 視圖切換邏輯 ==================== */
+        const menuBtns = document.querySelectorAll('.menu-btn');
+        const views = document.querySelectorAll('.view');
+
+        menuBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                menuBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                views.forEach(view => view.classList.remove('active'));
+                
+                const targetId = btn.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+            });
+        });
+
+        /* ==================== 計算機邏輯 ==================== */
+        const display = document.getElementById('calc-display');
+        let currentInput = '0';
+        let previousInput = '';
+        let operator = null;
+        let shouldResetDisplay = false;
+
+        function updateDisplay() {
+            if (currentInput.length > 10) {
+                display.innerText = currentInput.substring(0, 10);
+            } else {
+                display.innerText = currentInput;
+            }
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            previousInput = '';
+            operator = null;
+            shouldResetDisplay = false;
+            updateDisplay();
+        }
+
+        function appendNumber(num) {
+            if (shouldResetDisplay) {
+                currentInput = '';
+                shouldResetDisplay = false;
+            }
+            if (num === '.') {
+                if (currentInput.includes('.')) return; 
+                if (currentInput === '') currentInput = '0';
+            } else if (currentInput === '0' && num !== '.') {
+                currentInput = ''; 
+            }
+            currentInput += num;
+            updateDisplay();
+        }
+
+        function setOperator(op) {
+            if (operator !== null && !shouldResetDisplay) {
+                calculate(); 
+            }
+            previousInput = currentInput;
+            operator = op;
+            shouldResetDisplay = true;
+        }
+
+        function calculate() {
+            if (operator === null || shouldResetDisplay) return;
+
+            let result = 0;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+
+            if (isNaN(prev) || isNaN(current)) return;
+
+            switch (operator) {
+                case '+': result = prev + current; break;
+                case '-': result = prev - current; break;
+                case '*': result = prev * current; break;
+                case '/': 
+                    if (current === 0) {
+                        currentInput = '錯誤';
+                        updateDisplay();
+                        shouldResetDisplay = true;
+                        operator = null;
+                        return;
+                    }
+                    result = prev / current; 
+                    break;
+                default: return;
+            }
+
+            result = Math.round(result * 100000000) / 100000000;
+            currentInput = result.toString();
+            operator = null;
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        /* ==================== 單位換算邏輯 ==================== */
+        const unitData = {
+            length: {
+                cm: { name: '公分 (cm)', rate: 1 },
+                m: { name: '公尺 (m)', rate: 100 },
+                km: { name: '公里 (km)', rate: 100000 },
+                in: { name: '英吋 (in)', rate: 2.54 },
+                ft: { name: '英呎 (ft)', rate: 30.48 }
+            },
+            weight: {
+                g: { name: '公克 (g)', rate: 1 },
+                kg: { name: '公斤 (kg)', rate: 1000 },
+                lb: { name: '磅 (lb)', rate: 453.592 },
+                oz: { name: '盎司 (oz)', rate: 28.3495 }
+            }
+        };
+
+        function initConverterOptions() {
+            const type = document.getElementById('convert-type').value;
+            const units = unitData[type];
+            const inSelect = document.getElementById('input-unit');
+            const outSelect = document.getElementById('output-unit');
+
+            // 清空舊選項
+            inSelect.innerHTML = '';
+            outSelect.innerHTML = '';
+
+            // 載入新選項
+            for (let key in units) {
+                inSelect.innerHTML += `<option value="${key}">${units[key].name}</option>`;
+                outSelect.innerHTML += `<option value="${key}">${units[key].name}</option>`;
+            }
+
+            // 預設第二個選單選擇第二項（例如：公分轉公尺），避免兩邊都是同一個單位
+            if (outSelect.options.length > 1) {
+                outSelect.selectedIndex = 1;
+            }
+
+            doConvert(); // 初始計算
+        }
+
+        function doConvert() {
+            const type = document.getElementById('convert-type').value;
+            const inVal = parseFloat(document.getElementById('input-val').value);
+            const inUnit = document.getElementById('input-unit').value;
+            const outUnit = document.getElementById('output-unit').value;
+
+            const outValElement = document.getElementById('output-val');
+
+            // 如果輸入的不是數字就清空輸出
+            if (isNaN(inVal)) {
+                outValElement.value = '';
+                return;
+            }
+
+            // 先全部換算成基準單位 (公分 或 公克)
+            const baseVal = inVal * unitData[type][inUnit].rate; 
+            
+            // 再從基準單位換算成目標單位
+            const result = baseVal / unitData[type][outUnit].rate;
+
+            // 處理浮點數精度，最多保留 4 位小數
+            outValElement.value = Math.round(result * 10000) / 10000;
+        }
+
+        // 頁面載入時初始化單位換算器選項
+        initConverterOptions();
+
+    </script>
+</body>
+</html>
